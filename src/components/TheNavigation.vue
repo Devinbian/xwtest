@@ -210,14 +210,7 @@
         </div>
       </div>
 
-      <!-- Mobile overlay + underlay:
-           - underlay: fixes iOS/微信滚动合成导致“菜单变半透明”
-           - overlay: tap outside to dismiss -->
-      <div
-        v-if="isMobile && isMenuOpen"
-        class="mobile-menu-underlay"
-        aria-hidden="true"
-      ></div>
+      <!-- Dim the current page; the bottom sheet supplies its own opaque background. -->
       <button
         v-if="isMobile && isMenuOpen"
         type="button"
@@ -1496,20 +1489,6 @@ header {
         }
       }
     }
-  }
-
-  .mobile-menu-underlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--ui-brand-panel);
-    z-index: 998;
-    pointer-events: none;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
   }
 
   .mobile-menu-overlay {
