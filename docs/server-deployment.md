@@ -50,11 +50,11 @@ cut -d ' ' -f 1,2 /etc/ssh/ssh_host_ed25519_key.pub
 在服务器执行：
 
 ```bash
-command -v bash rsync tar curl
+command -v bash rsync tar curl sha256sum
 test -f /home/app/xwtest/index.html && echo '站点目录存在'
 ```
 
-需具备 `bash`、`rsync`、`tar`、`curl`。如果缺少 rsync，在当前支持 dnf 的服务器安装：
+需具备 `bash`、`rsync`、`tar`、`curl`、`sha256sum`（coreutils）。如果缺少 rsync，在当前支持 dnf 的服务器安装：
 
 ```bash
 dnf install -y rsync
@@ -82,6 +82,20 @@ dnf install -y rsync
 
 注意这是 **Variables** 页签，不是 Secrets。之后每次推送到 `main` 都会发布到服务器。删除该变量或改为 `false` 可停用自动发布，仍可手动运行。
 
+## 增量传输与进度日志
+
+正常发布不再打包整站 tar.gz 或使用 SCP，流程分为三个独立步骤：
+
+1. **Check SSH connection and prepare staging**：验证 SSH 主机身份、服务器依赖及站点目录，创建本次运行专用的暂存目录，显示磁盘空间和连接准备耗时。最长 2 分钟。
+2. **Upload changed files with progress**：使用 rsync 的内容校验和 `--copy-dest`，从线上目录在服务器本地复制未变化文件，仅通过网络传输新增、修改文件，并对修改文件启用块级增量传输。显示进度、速率、传输统计和耗时；扫描时每 20 秒输出状态。最长 12 分钟，传输连续 120 秒没有 I/O 时失败。
+3. **Verify and publish with rollback**：先根据构建端生成的 SHA-256 清单检查上传文件，再备份、发布和执行线上健康检查，每个阶段显示时间及耗时。最长 5 分钟。
+
+构建步骤显示完整产物大小和文件数；上传步骤的 `Total transferred file size` 是需要更新文件的逻辑大小，`Total bytes sent` 是 rsync 实际发送的协议字节数（不含 SSH 开销），两者不要混淆。构建大小、上传统计和发布耗时也写入 Actions Summary。仅修改 Logo 时，相同的图片等资源不再整站重传；实际变化的构建文件和版本标记仍需更新。
+
+暂存文件位于 `/home/app/xwtest-deploy/<运行ID>-<尝试次数>/site/`，与线上文件是独立副本，不使用硬链接。上传失败时不会执行发布；内容校验失败时不会修改线上目录。发布和回滚也按内容校验，避免同大小、同时间戳的修改被忽略。兼容旧 tar.gz 产物的手动恢复方式，但正常工作流只使用目录及校验清单。
+
+工作流总超时仍为 20 分钟（包括安装与构建）；分步骤超时不会延长总时限。Runner SSH 临时凭据在结束时清理。旧运行的备份不会自动删除。
+
 ## 备份、检查与恢复
 
 - 每次先备份旧前端到 `/home/app/xwtest-backups/<运行ID>-<尝试次数>/`，备份排除运行时 `data/`。
@@ -95,12 +109,12 @@ dnf install -y rsync
 手动恢复时，将下面的目录换成日志中真实的备份路径：
 
 ```bash
-rsync -a --delay-updates --exclude=/data/ \
+rsync -a --checksum --delay-updates --exclude=/data/ \
   /home/app/xwtest-backups/运行ID-尝试次数/ \
   /home/app/xwtest/
 ```
 
-首次发布前的旧站可能没有 `deploy-version.txt`；恢复此类备份后，可删除站点中由新发布生成的该标记文件。备份与上传包不会自动清理，确认无需回滚后再定期清理旧运行目录，避免磁盘持续增长。
+首次发布前的旧站可能没有 `deploy-version.txt`；恢复此类备份后，可删除站点中由新发布生成的该标记文件。发布脚本结束时清理本次 site 暂存目录；上传中断时的暂存文件、校验清单、脚本及备份不会自动清理。确认无需回滚后再定期清理旧运行目录，避免磁盘持续增长。
 
 ## 常见失败
 
@@ -110,6 +124,8 @@ rsync -a --delay-updates --exclude=/data/ \
 | Host key verification failed | 核对 `SSH_KNOWN_HOSTS` 的主机、端口与公钥 |
 | Permission denied (publickey) | 核对用户名、私钥全文、服务器 authorized_keys 中的公钥 |
 | SSH 连接超时 | 检查 SSH 端口、安全组、防火墙及来源 IP 限制 |
+| rsync 超时或上传步骤超时 | 查看进度中的速率、实际发送量和心跳；排查 GitHub runner 到服务器的网络，重新运行会创建新暂存目录 |
+| SHA-256 校验失败 | 上传不完整或文件损坏，线上未修改；重新运行部署 |
 | Missing command: rsync | 在服务器安装 rsync 后重新运行 |
 | Published revision does not match | 检查域名解析、Nginx root、CDN 缓存；版本文件应指向本次发布目录 |
 | HTTPS 检查失败 | 检查域名证书与服务器访问官网的网络；工作流不会跳过证书校验 |

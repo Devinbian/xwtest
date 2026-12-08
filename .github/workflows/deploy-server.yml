@@ -40,9 +40,15 @@ jobs:
         run: |
           npm run build
           printf '%s\n' "$GITHUB_SHA" > dist/deploy-version.txt
-          tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+          test ! -e dist/data
+          test -z "$(find dist -type l -print -quit)"
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/SHA256SUMS"
+          echo "Build size: $(du -sh dist | cut -f1); files: $(find dist -type f | wc -l)"
+          echo "### Build size" >> "$GITHUB_STEP_SUMMARY"
+          du -sh dist >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload and deploy
+      - name: Check SSH connection and prepare staging
+        timeout-minutes: 2
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -61,15 +67,61 @@ jobs:
           [[ "$SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
           [[ "$SSH_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]
           [[ "$SSH_PORT" =~ ^[0-9]+$ ]]
-          ssh_dir=$(mktemp -d)
-          trap 'rm -rf "$ssh_dir"' EXIT
+          started=$SECONDS
+          ssh_dir="$RUNNER_TEMP/xwtest-ssh"
+          mkdir -p "$ssh_dir"
+          chmod 700 "$ssh_dir"
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
-          ssh_options=(-i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3)
-          destination="$SSH_USER@$SSH_HOST"
+          cat > "$ssh_dir/config" <<EOF
+          Host xwtest-deploy
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile "$ssh_dir/key"
+            UserKnownHostsFile "$ssh_dir/known_hosts"
+            BatchMode yes
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 3
+          EOF
+          chmod 600 "$ssh_dir/"*
           release_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           remote_dir="/home/app/xwtest-deploy/$release_id"
-          ssh "${ssh_options[@]}" -p "$SSH_PORT" "$destination" "umask 077; mkdir -p '$remote_dir'"
-          scp "${ssh_options[@]}" -P "$SSH_PORT" "$RUNNER_TEMP/site.tar.gz" scripts/deploy/deploy-server.sh "$destination:$remote_dir/"
-          ssh "${ssh_options[@]}" -p "$SSH_PORT" "$destination" "bash '$remote_dir/deploy-server.sh' '$remote_dir/site.tar.gz' '$release_id' '$GITHUB_SHA'"
+          printf 'XWTEST_SSH_CONFIG=%s\nRELEASE_ID=%s\nREMOTE_DIR=%s\n' "$ssh_dir/config" "$release_id" "$remote_dir" >> "$GITHUB_ENV"
+          echo "Checking SSH, server dependencies, and staging directory..."
+          ssh -F "$ssh_dir/config" xwtest-deploy "bash -s" -- "$remote_dir" <<'REMOTE'
+          set -euo pipefail
+          for executable in rsync tar sha256sum curl; do
+            command -v "$executable" >/dev/null || { echo "Missing command: $executable" >&2; exit 1; }
+          done
+          test -f /home/app/xwtest/index.html
+          test ! -e "$1"
+          umask 077
+          mkdir -p "$1/site"
+          df -h /home/app
+          REMOTE
+          echo "SSH preparation completed in $((SECONDS - started))s"
+
+      - name: Upload changed files with progress
+        timeout-minutes: 12
+        shell: bash
+        run: bash scripts/deploy/upload-server.sh
+
+      - name: Verify and publish with rollback
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          started=$SECONDS
+          echo "Upload complete. Starting server verification and publish..."
+          ssh -F "$XWTEST_SSH_CONFIG" xwtest-deploy "bash '$REMOTE_DIR/deploy-server.sh' '$REMOTE_DIR/site' '$RELEASE_ID' '$GITHUB_SHA'"
+          echo "Publish and health checks completed in $((SECONDS - started))s"
+          printf '### Deployment\nPublished `%s` in %ss (server verification and publish).\n' "$GITHUB_SHA" "$((SECONDS - started))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove runner SSH credentials
+        if: always()
+        shell: bash
+        run: rm -rf -- "$RUNNER_TEMP/xwtest-ssh"
