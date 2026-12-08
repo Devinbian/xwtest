@@ -34,6 +34,8 @@ const captions = ['WAVEFORM', 'ALIGNMENT', 'OPTICAL SCAN'];
 </script>
 
 <style scoped lang="scss">
+@use '../styles/variables' as vars;
+
 .instrument-motion {
   position: absolute;
   z-index: 3;
@@ -41,26 +43,26 @@ const captions = ['WAVEFORM', 'ALIGNMENT', 'OPTICAL SCAN'];
   bottom: 13%;
   width: clamp(200px, 18vw, 290px);
   padding: 14px 16px 10px;
-  border: 1px solid #83b73566;
+  border: 1px solid rgba(vars.$brand-green, 0.4000);
   border-radius: 12px;
   background: #ffffffed;
-  box-shadow: 0 16px 40px #416d261a;
+  box-shadow: 0 16px 40px rgba(vars.$surface-brand, 0.1020);
   pointer-events: none;
-  color: #507d22;
+  color: vars.$action-color;
   svg { display: block; width: 100%; margin: 12px 0 8px; overflow: hidden; }
 }
 .motion-label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
-.motion-label > span { width: 5px; height: 5px; background: #83b735; border-radius: 50%; }
+.motion-label > span { width: 5px; height: 5px; background: vars.$brand-green; border-radius: 50%; }
 .motion-label small { margin-left: auto; font-size: 10px; font-weight: 400; color: #65715e; }
 .motion-scale { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: 0.08em; }
-.scope-grid { stroke: #83b73524; stroke-width: 0.7; }
-.wave-trace { stroke: #649e29; stroke-width: 2; animation: signal-flow 5s linear infinite; }
-.secondary-trace { stroke: #99bd58; opacity: 0.65; stroke-width: 1; }
-.sweep { stroke: #507d22; stroke-width: 1; stroke-dasharray: 4 3; animation: signal-sweep 4s linear infinite; }
-.measured-part, .optical-sample { stroke: #83b735; stroke-width: 1.5; }
-.dimension { stroke: #507d22; stroke-width: 1; }
-.target { stroke: #41661b; stroke-width: 1; animation: target-position 6s ease-in-out infinite; }
-.optical-scan { stroke: #649e29; stroke-width: 3; filter: drop-shadow(0 -4px 4px #83b735); animation: optical-sweep 4s ease-in-out infinite alternate; }
+.scope-grid { stroke: rgba(vars.$brand-green, 0.1412); stroke-width: 0.7; }
+.wave-trace { stroke: vars.$brand-green; stroke-width: 2; animation: signal-flow 5s linear infinite; }
+.secondary-trace { stroke: vars.$brand-green; opacity: 0.65; stroke-width: 1; }
+.sweep { stroke: vars.$action-color; stroke-width: 1; stroke-dasharray: 4 3; animation: signal-sweep 4s linear infinite; }
+.measured-part, .optical-sample { stroke: vars.$brand-green; stroke-width: 1.5; }
+.dimension { stroke: vars.$action-color; stroke-width: 1; }
+.target { stroke: vars.$action-hover; stroke-width: 1; animation: target-position 6s ease-in-out infinite; }
+.optical-scan { stroke: vars.$brand-green; stroke-width: 3; filter: drop-shadow(0 -4px 4px vars.$brand-green); animation: optical-sweep 4s ease-in-out infinite alternate; }
 .paused * { animation-play-state: paused; }
 @keyframes signal-flow { to { transform: translateX(-300px); } }
 @keyframes signal-sweep { from { transform: translateX(0); } to { transform: translateX(300px); } }

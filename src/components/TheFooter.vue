@@ -4,7 +4,7 @@
             <div class="footer-main">
                 <!-- 品牌信息 -->
                 <div class="footer-col brand">
-                    <img :src="getAssetUrl('/images/logo_bottom.svg')" alt="Logo" class="footer-logo" loading="lazy" decoding="async">
+                    <img :src="getAssetUrl('/images/logo_bottom.svg?v=20261208-4')" alt="鑫万测" width="940" height="260" class="footer-logo" loading="lazy" decoding="async">
                     <p class="company-desc">专业的仪器设备供应商，为您提供一站式测试测量解决方案</p>
                     <div class="trust-points" aria-label="服务优势">
                         <span class="trust-item">15年经验</span>
@@ -295,7 +295,10 @@ onUnmounted(() => {
     }
 
     .footer-logo {
-        height: 46px;
+        display: block;
+        width: 144px;
+        max-width: 100%;
+        height: auto;
         margin-bottom: 12px;
     }
 
@@ -474,7 +477,8 @@ onUnmounted(() => {
         }
 
         .footer-logo {
-            height: 44px;
+            width: 136px;
+            height: auto;
         }
 
         .company-desc {

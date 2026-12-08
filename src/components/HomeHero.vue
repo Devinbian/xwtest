@@ -183,6 +183,8 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../styles/variables' as vars;
+
 .motion-paused .light-field { animation-play-state: paused; }
 
 .hero-section {
@@ -201,8 +203,8 @@ onUnmounted(() => {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 78% 42%, #b4dc7940, transparent 50%),
-    linear-gradient(110deg, #ffffff 20%, #edf8dc 70%, #d7edb8);
+    radial-gradient(ellipse at 78% 42%, rgba(vars.$brand-green, 0.25), transparent 50%),
+    linear-gradient(110deg, #ffffff 20%, vars.$surface-light 70%, rgba(vars.$brand-green, 0.15));
 
   &::after {
     content: '';
@@ -219,7 +221,7 @@ onUnmounted(() => {
   right: -12%;
   top: -34%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #83b73545, #b7e17e22 48%, transparent 68%);
+  background: radial-gradient(ellipse, rgba(vars.$brand-green, 0.2706), rgba(vars.$brand-green, 0.13) 48%, transparent 68%);
   filter: blur(20px);
   animation: light-breathe 10s ease-in-out infinite alternate;
 }
@@ -231,7 +233,7 @@ onUnmounted(() => {
   width: 90%;
   height: 90%;
   transform: perspective(600px) rotateX(62deg) rotateZ(-24deg);
-  background-image: linear-gradient(#83b73528 1px, transparent 1px), linear-gradient(90deg, #83b73528 1px, transparent 1px);
+  background-image: linear-gradient(rgba(vars.$brand-green, 0.1569) 1px, transparent 1px), linear-gradient(90deg, rgba(vars.$brand-green, 0.1569) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse, #000, transparent 68%);
 }
@@ -243,7 +245,7 @@ onUnmounted(() => {
   writing-mode: vertical-rl;
   font-size: 11px;
   letter-spacing: 0.3em;
-  color: #507d2270;
+  color: rgba(vars.$action-color, 0.4392);
 }
 
 .hero-slider,
@@ -300,7 +302,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: #507d22;
+  color: vars.$action-color;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.17em;
@@ -308,7 +310,7 @@ onUnmounted(() => {
     width: 6px;
     height: 6px;
     background: var(--action-color);
-    box-shadow: 0 0 16px #83b73530;
+    box-shadow: 0 0 16px rgba(vars.$brand-green, 0.1882);
   }
 }
 
@@ -321,18 +323,18 @@ onUnmounted(() => {
   gap: 42px;
   min-height: 58px;
   padding: 0 24px;
-  background: #83b735;
-  color: #20350f;
-  border: 1px solid #83b735;
+  background: vars.$action-color;
+  color: #fff;
+  border: 1px solid vars.$action-color;
   border-radius: 4px;
-  box-shadow: 0 0 30px #507d2220;
+  box-shadow: 0 0 30px rgba(vars.$action-color, 0.1255);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition: box-shadow 0.25s ease, transform 0.25s ease;
-  > span { font-size: 22px; color: var(--action-color); }
-  &:hover { box-shadow: 0 0 36px #83b73535; transform: translateY(-2px); }
+  > span { font-size: 22px; color: inherit; }
+  &:hover { background: vars.$action-hover; border-color: vars.$action-hover; box-shadow: 0 0 36px rgba(vars.$brand-green, 0.2078); transform: translateY(-2px); }
 }
 
 .slide-visual {
@@ -373,9 +375,9 @@ onUnmounted(() => {
   }
 }
 
-.visual-caption-line { width: 36px; height: 1px; background: #83b73588; }
+.visual-caption-line { width: 36px; height: 1px; background: rgba(vars.$brand-green, 0.5333); }
 .visual-model { display: block; margin-top: 4px; font-size: 14px; color: #65715e; }
-.visual-index { margin-left: auto; font-size: 48px; line-height: 1; font-weight: 300; color: #507d2230; }
+.visual-index { margin-left: auto; font-size: 48px; line-height: 1; font-weight: 300; color: rgba(vars.$action-color, 0.1882); }
 .visual-topline {
   position: absolute;
   top: 2%;
@@ -387,7 +389,7 @@ onUnmounted(() => {
   color: #65715e;
   font-size: 11px;
   letter-spacing: 0.18em;
-  .crosshair { font-size: 24px; font-weight: 200; color: #83b735; }
+  .crosshair { font-size: 24px; font-weight: 200; color: vars.$brand-green; }
 }
 
 .visual-orbit {
@@ -398,18 +400,18 @@ onUnmounted(() => {
   left: 3%;
   top: 50%;
   margin-top: -47%;
-  border: 1px solid #83b73530;
-  border-right-color: #83b73580;
+  border: 1px solid rgba(vars.$brand-green, 0.1882);
+  border-right-color: rgba(vars.$brand-green, 0.5020);
   border-radius: 50%;
   transform: rotate(-25deg) scaleY(0.78);
-  box-shadow: inset -12px 0 34px #83b73508, 12px 0 40px #83b73512;
+  box-shadow: inset -12px 0 34px rgba(vars.$brand-green, 0.0314), 12px 0 40px rgba(vars.$brand-green, 0.0706);
 
   &.inner {
     width: 78%;
     left: 11%;
     margin-top: -39%;
     border-style: dashed;
-    border-color: #83b73530;
+    border-color: rgba(vars.$brand-green, 0.1882);
     box-shadow: none;
     transform: rotate(25deg) scaleY(0.78);
   }
@@ -423,7 +425,7 @@ onUnmounted(() => {
   right: 0;
   height: 28%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #83b73535, #83b73515 40%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(vars.$brand-green, 0.2078), rgba(vars.$brand-green, 0.0824) 40%, transparent 70%);
   filter: blur(12px);
 }
 
@@ -433,7 +435,7 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 40px;
   min-height: 100px;
-  border-top: 1px solid #507d2226;
+  border-top: 1px solid rgba(vars.$action-color, 0.1490);
 }
 .hero-signature {
   display: flex;
@@ -443,7 +445,7 @@ onUnmounted(() => {
   color: #65715e;
   font-size: 14px;
   letter-spacing: 0.1em;
-  svg { width: 70px; height: 28px; fill: none; stroke: #83b735; stroke-width: 1; }
+  svg { width: 70px; height: 28px; fill: none; stroke: vars.$brand-green; stroke-width: 1; }
 }
 .slider-controls { display: flex; align-items: center; gap: 32px; }
 .slide-selectors { display: flex; gap: 28px; }
@@ -472,13 +474,13 @@ onUnmounted(() => {
   flex: 0 0 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid #507d2240;
+  border: 1px solid rgba(vars.$action-color, 0.2510);
   border-radius: 50%;
   background: #ffffff05;
-  color: #507d22;
+  color: vars.$action-color;
   cursor: pointer;
   svg { width: 18px; height: 18px; }
-  &:hover { background: #83b73515; }
+  &:hover { background: rgba(vars.$brand-green, 0.0824); }
 }
 
 @keyframes light-breathe { to { transform: translate(-8%, 10%) scale(1.15); opacity: 0.65; } }

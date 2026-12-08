@@ -49,3 +49,18 @@ npm run generate-thumbnails && npm run generate-modern-images
 `npm run generate-hero-cutouts` 从已有泰克与尼康产品原图生成 `hero/*-cutout.png`，移除画布边缘连通的近白背景，并处理影像测量仪支架内的背景及底部投影。原产品图保持不变。生成脚本按原图与脚本修改时间更新产物；新增素材应检查设备白色面板与边缘是否完整。
 
 `predev` / `prebuild` 已按“透明图 → 占位图 → WebP/AVIF”顺序执行。不要直接编辑生成的透明图。
+
+## 品牌 Logo 与站点图标
+
+`assets/brand/logo.svg` 是当前定稿的矢量母版（域名已转路径）。修改母版后执行 `npm run generate-brand-assets`，生成导航标准色 Logo、适配绿色页脚的纯白 Logo，以及 SVG/ICO/PNG favicon、Apple Touch 和 Android 图标。独立徽章直接提取母版路径，不进行位图描摹。
+
+`predev` / `prebuild` 会先生成品牌资源，再生成其他图片与现代格式；请勿直接修改 `public/images/logo*.svg` 或图标产物。更新定稿时，同时更新组件、`index.html` 和 `site.webmanifest` 内的资源版本号，以刷新浏览器缓存。
+
+徽章 T 使用两端切角的横梁，移除原先两侧下折。浏览器 favicon 直接从主 Logo 提取完整六边形与 XWT 路径，内部图形围绕中心放大 25%，采用实心深色六边形、白色 X/T 与品牌绿 W，以提高小尺寸识别度；不再使用独立 W 标记。Apple/Android 图标使用同一母版的标准徽章比例。桌面导航展示宽度为 152px、页脚为 144px，移动端统一为 136px，均按矢量母版比例显示。
+
+## 官网品牌色层级
+
+- 品牌点缀与 Logo：`#659D28`。
+- 按钮、链接及深色背景：`#426B1A`；白字对比度约 6.27:1。
+- 浅色背景：`#F3F5F0`，搭配白色内容区。
+- 悬停、渐变端点与浅色强调由 Sass 品牌色变量派生；组件使用共享变量，避免恢复独立旧绿色。

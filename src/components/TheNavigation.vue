@@ -30,8 +30,10 @@
         <div class="nav-logo">
           <router-link to="/">
             <img
-              :src="getAssetUrl('/images/logo.svg')"
+              :src="getAssetUrl('/images/logo.svg?v=20261208-4')"
               alt="鑫万测"
+              width="940"
+              height="260"
               decoding="async"
             />
           </router-link>
@@ -600,8 +602,8 @@ $nav-accent: vars.$action-color;
 
 header {
   --ui-brand-panel: #fff;
-  --ui-brand-raised: #f7fbf2;
-  --ui-brand-line: #dce8d3;
+  --ui-brand-raised: #{vars.$surface-light};
+  --ui-brand-line: #{vars.$border-brand};
   --ui-on-brand: #263321;
   --ui-brand-accent: var(--action-color);
   --ui-ink: #263321;
@@ -710,8 +712,12 @@ header {
   align-items: center;
   height: 100%;
 
-  a { display: inline-flex; align-items: center; }
-  img { height: 56px; width: 158px; object-fit: contain; }
+  flex: 0 1 152px;
+  min-width: 0;
+  margin-right: 16px;
+
+  a { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
+  img { display: block; width: 152px; max-width: 100%; height: auto; object-fit: contain; }
 }
 
 .nav-menu {
@@ -1185,11 +1191,13 @@ header {
     padding: 0 24px;
   }
 
-  .nav-logo img {
-    height: 44px;
+  .nav-logo {
+    flex-basis: 136px;
+    margin-right: 12px;
   }
 
   .nav-actions {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1542,10 +1550,6 @@ header {
 @media (max-width: 640px) {
   .nav-container {
     padding: 0 24px;
-  }
-
-  .nav-logo img {
-    height: 50px;
   }
 
   .submenu {

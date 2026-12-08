@@ -1,13 +1,16 @@
 @use 'sass:map';
+@use 'sass:color';
 
 // 主题颜色
-$brand-green: #83b735;
-$action-color: #507d22;  // 浅色背景上的链接、按钮与选中状态
+$brand-green: #659d28; // Logo 与品牌识别点缀
+$action-color: #426b1a;  // 浅色背景上的链接、按钮与选中状态
 $primary-dark: #282c30;  // 正文与标题
-$action-hover: #41661b;  // 交互悬停态
-$accent-on-brand: #e3f5c9; // 深色背景上的文字与细节
-$surface-brand: #416d26;
-$surface-brand-raised: #608d32;
+$action-hover: color.scale($action-color, $lightness: -15%);  // 交互悬停态
+$accent-on-brand: color.mix(#fff, $brand-green, 78%); // 深色背景上的文字与细节
+$surface-brand: $action-color;
+$surface-brand-raised: color.mix($brand-green, $surface-brand, 15%);
+$surface-light: #f3f5f0;
+$border-brand: #dce2d6;
 $accent-dark: #181c1f;    // 更深的灰色，用于强调
 $primary-black: #000000;    // 黑色
 
@@ -82,8 +85,8 @@ $z-index-tooltip: 1070;
   --ui-gutter: clamp(24px, 4vw, 48px);
   --ui-ink: #282c30;
   --ui-muted: #656d72;
-  --ui-surface: #f7fbf2;
-  --ui-line: #dce8d3;
+  --ui-surface: #{$surface-light};
+  --ui-line: #{$border-brand};
   --brand-green: #{$brand-green};
   --ui-accent: #{$action-color};
   --ui-radius: 12px;
@@ -92,7 +95,7 @@ $z-index-tooltip: 1070;
   --ui-brand-line: #ffffff40;
   --ui-on-brand: #ffffff;
   --ui-brand-accent: #{$accent-on-brand};
-  --surface-banner: radial-gradient(ellipse at 80% 0%, #b5e77940, transparent 60%), linear-gradient(120deg, #{$surface-brand}, #{$surface-brand-raised});
+  --surface-banner: radial-gradient(ellipse at 80% 0%, #{rgba($brand-green, 0.25)}, transparent 60%), linear-gradient(120deg, #{$surface-brand}, #{$surface-brand-raised});
 
   // Header layout (set by TheNavigation at runtime)
   --top-bar-height: 40px;
